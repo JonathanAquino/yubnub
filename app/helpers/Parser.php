@@ -54,10 +54,6 @@ class Parser {
         $command->uses++;
         $command->lastUseDate = $commandService->getDate();
         $this->commandStore->save($command);
-        if (ifseta($_GET, 'debug')) {
-            echo 'Result: ' . $url;
-            exit;
-        } 
        return $url;
     }
 
@@ -196,11 +192,6 @@ class Parser {
         }
         $url = $this->parseProper($subcommandString, null);
         $response = $this->get($url);
-        if (ifseta($_GET, 'debug')) {
-            echo "--------------------------------------------------------------------------------\n";
-            echo "RESPONSE: \n";
-            echo $response . "\n";
-        }
         if (strlen($response) > self::MAX_SUBCOMMAND_RESPONSE_SIZE) {
             throw new Exception('Response body size (' . strlen($response) . ') exceeds limit (' . self::MAX_SUBCOMMAND_RESPONSE_SIZE . '): ' . $url);
         }
@@ -214,7 +205,8 @@ class Parser {
      * @return string  the response body
      */
     protected function get($url) {
-        return file_get_contents($url);
+        require_once __DIR__ . '/PublicHttpClient.php';
+        return (new PublicHttpClient())->get($url, self::MAX_SUBCOMMAND_RESPONSE_SIZE);
     }
 
 }

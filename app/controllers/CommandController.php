@@ -42,6 +42,10 @@ class CommandController extends Controller {
      * Processes the form for creating a new command.
      */
     public function action_add_command() {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirectTo('/');
+            return;
+        }
         $url = $_POST['command']['url'];
         $commandStore = new CommandStore($this->pdoSingleton->getPdo());
         $commandService = new CommandService();
@@ -56,10 +60,6 @@ class CommandController extends Controller {
             header('Content-type: text/plain');
             echo $commandService->run($url, $_POST['test_command'],
                     new Parser($commandStore));
-            return;
-        }
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirectTo('/');
             return;
         }
         $bannedUrlPatternStore = new BannedUrlPatternStore($this->pdoSingleton->getPdo());
