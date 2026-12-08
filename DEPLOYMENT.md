@@ -199,7 +199,7 @@ sudo chown root:root /var/www
 sudo chmod 755 /var/www
 sudo chown -R root:root /var/www/yubnub.org
 sudo find /var/www/yubnub.org -type d -exec chmod 755 {} +
-sudo find /var/www/yubnub.org -type f -exec chmod 644 {} +
+sudo find /var/www/yubnub.org -type f ! -path '*/config/MyConfig.php' -exec chmod u=rwX,go=rX {} +
 sudo chown root:www-data /var/www/yubnub.org/config/MyConfig.php
 sudo chmod 640 /var/www/yubnub.org/config/MyConfig.php
 ```
