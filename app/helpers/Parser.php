@@ -114,9 +114,6 @@ class Parser {
             $command = $this->commandStore->findCommand($defaultCommand);
             $args = $commandString;
         }
-        if (ifseta($_GET, 'debug')) {
-            header('Content-Type: text/plain');
-        }
         return $this->run($command, $args);
     }
 
@@ -129,11 +126,6 @@ class Parser {
      * @return string  the resulting URL
      */
     public function run($command, $args) {
-        if (ifseta($_GET, 'debug')) {
-            echo "--------------------------------------------------------------------------------\n";
-            echo 'RUN ' . $command->name . ' WITH ARGS ' . $args . ":\n";
-            echo $command->url . "\n";
-        }
         $url = $this->applyArgs($command, $args);
         $url = $this->applySubcommands($url);
         return $url;
