@@ -44,11 +44,18 @@ class Controller {
      * @param string $url  the relative URL to redirect to
      */
     public function redirectTo($url) {
-        if ($url[0] == '/') {
-            $url = 'http://' . $_SERVER['HTTP_HOST'] . $url;
-        }
+        $url = $this->redirectUrl($url);
         header('Location: ' . $url);
         exit;
+    }
+
+    protected function redirectUrl($url) {
+        if (!is_string($url) || $url === '' || preg_match('/[\x00-\x20\x7f\\\\]/', $url) ||
+                strpos($url, '//') === 0) {
+            throw new InvalidArgumentException('Invalid redirect URL');
+        }
+        // Origin-relative redirects preserve HTTPS and never trust the Host header.
+        return $url;
     }
 
     /**

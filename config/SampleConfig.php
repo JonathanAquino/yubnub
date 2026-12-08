@@ -11,7 +11,7 @@ class MyConfig implements Config {
 
     /** @implements */
     public function shouldDisplayErrors() {
-        return true;
+        return false;
     }
 
     /** @implements */

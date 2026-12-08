@@ -13,4 +13,12 @@ ini_set('display_errors', $config->shouldDisplayErrors());
 spl_autoload_register(array(new Autoloader(), 'load'));
 
 $dispatcher = new Dispatcher($config);
-$dispatcher->dispatch($_SERVER['REQUEST_URI']);
+try {
+    $dispatcher->dispatch($_SERVER['REQUEST_URI']);
+} catch (Throwable $error) {
+    error_log('YubNub request failed: ' . get_class($error));
+    http_response_code($error instanceof InvalidArgumentException ? 400 : 500);
+    header('Content-Type: text/plain; charset=utf-8');
+    header('X-Content-Type-Options: nosniff');
+    echo 'Unable to process this request.';
+}

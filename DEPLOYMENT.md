@@ -195,10 +195,30 @@ public function getCaptchaPrivateKey() {
 ### 3. Set File Permissions
 
 ```bash
-sudo chown -R www-data:www-data /var/www/yubnub.org
-sudo chmod -R 755 /var/www/yubnub.org
+sudo chown -R root:root /var/www/yubnub.org
+sudo find /var/www/yubnub.org -type d -exec chmod 755 {} +
+sudo find /var/www/yubnub.org -type f -exec chmod 644 {} +
+sudo chown root:www-data /var/www/yubnub.org/config/MyConfig.php
 sudo chmod 640 /var/www/yubnub.org/config/MyConfig.php
 ```
+
+Keep `shouldDisplayErrors()` false in production. The web user must not own or
+write application code, parent directories, or Git metadata. Deploy as an
+administrator, not as www-data. No application directory requires web writes.
+Preserve existing Apache log privacy settings.
+
+Subcommands require the PHP curl extension. Only public HTTP/HTTPS fetches are
+supported, with validated/pinned DNS, at most three redirects, a 10,000-byte
+response limit and a 15-second transfer budget (DNS lookup may add latency).
+Private-network, local-file and non-HTTP subcommands are intentionally rejected.
+Text helpers remain plain text. Frames and POST forms accept only HTTP/HTTPS.
+
+For an existing clean checkout, deploy with `sudo git pull --ff-only`, lint PHP,
+then gracefully reload Apache to invalidate any stale opcode cache. Do not
+overwrite an unexpected server worktree change. Verify HTTPS roots, ordinary
+commands, public subcommands, text headers, unsafe-target rejection and code
+permissions after deployment. Run `make test` and
+`node test/command-form-security.cjs` before deploying.
 
 ### 4. Import Database
 
