@@ -195,6 +195,8 @@ public function getCaptchaPrivateKey() {
 ### 3. Set File Permissions
 
 ```bash
+sudo chown root:root /var/www
+sudo chmod 755 /var/www
 sudo chown -R root:root /var/www/yubnub.org
 sudo find /var/www/yubnub.org -type d -exec chmod 755 {} +
 sudo find /var/www/yubnub.org -type f -exec chmod 644 {} +
