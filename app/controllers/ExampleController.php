@@ -73,6 +73,7 @@ class ExampleController extends Controller {
      *        echo Hello, World!
      */
     public function action_echo() {
+        $this->plainText();
         echo isset($_GET['text']) ? $_GET['text'] : '';
     }
 
@@ -114,6 +115,7 @@ class ExampleController extends Controller {
      *        Z       Time zone name
      */
     public function action_today() {
+        $this->plainText();
         $time = time();
         $offset = isset($_GET['offset']) ? $_GET['offset'] : '';
         if (strlen($offset) > 0) {
@@ -138,6 +140,7 @@ class ExampleController extends Controller {
      *        ucase Hello, World!
      */
     public function action_ucase() {
+        $this->plainText();
         $text = isset($_GET['text']) ? $_GET['text'] : '';
         echo mb_strtoupper($text);
     }
@@ -153,6 +156,7 @@ class ExampleController extends Controller {
      *        lcase Hello, World!
      */
     public function action_lcase() {
+        $this->plainText();
         $text = isset($_GET['text']) ? $_GET['text'] : '';
         echo mb_strtolower($text);
     }
@@ -172,6 +176,9 @@ class ExampleController extends Controller {
         $type = isset($_GET['type']) ? $_GET['type'] : '';
         $urls = isset($_GET['urls']) ? $_GET['urls'] : '';
         $urls = preg_split('/\s+/', $urls);
+        foreach ($urls as $url) {
+            HttpUrl::validate($url);
+        }
         if ($type == 'h') {
             $columnCount = 1;
         } elseif ($type == 'v') {
@@ -182,7 +189,7 @@ class ExampleController extends Controller {
         $rows = array();
         foreach ($urls as $url) {
             if (count($rows) == 0 || count($rows[count($rows)-1]['columns']) == $columnCount) {
-                $rows[] = array('columnPercentages' => '', 'columns' => '');
+                $rows[] = array('columnPercentages' => '', 'columns' => array());
             }
             $rows[count($rows)-1]['columns'][] = $url;
         }
@@ -208,6 +215,7 @@ class ExampleController extends Controller {
      * Useful for conveying important information over the phone (like zip codes)
      */
     public function action_to_phonetics() {
+        $this->plainText();
         $phonetics = 'Alpha Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliet Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey Xray Yankee Zulu';
         $letterToPhoneticMap = array();
         foreach (explode(' ', $phonetics) as $phonetic) {
@@ -220,6 +228,11 @@ class ExampleController extends Controller {
                 ? $letterToPhoneticMap[$letter] : $letter;
         }
         echo implode(' ', $phonetics);
+    }
+
+    protected function plainText() {
+        header('Content-Type: text/plain; charset=utf-8');
+        header('X-Content-Type-Options: nosniff');
     }
 
 }

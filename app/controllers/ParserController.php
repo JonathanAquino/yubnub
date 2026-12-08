@@ -28,7 +28,7 @@ class ParserController extends Controller {
         if (strpos($url, '[post]') !== false) {
             $url = str_replace('[post]', '', $url);
             $this->render('get2post', array(
-                'url' => new Url($url)
+                'url' => Url::forHttp($url)
             ));
         }
         $this->redirectTo($url);

@@ -7,15 +7,22 @@
 <style>#x { display: none; }</style>
 <script>
   var timer = createQuiescenceTimer(500, function() {
-    name = getName();
+    var name = getName();
     if (name == '') { return; }
     new Ajax.Request('/command/exists', {
         method: 'get',
         parameters: 'name=' + encodeURIComponent(name),
         onComplete: function(request) {
-          var data = eval('(' + request.responseText + ')')
+          if (getName() !== name) { return; }
+          var data = JSON.parse(request.responseText);
           if (data.exists) {
-            document.getElementById('error_message').innerHTML = "Hmm ... <b>" + name + "</b> is already taken (<a style='color:red' href='/parser/parse?command=man+"+name+"'>description</a>). Would you be willing to pick another name?";
+            var message = document.getElementById('error_message');
+            message.textContent = 'Hmm ... ' + name + ' is already taken (';
+            var link = document.createElement('a');
+            link.href = '/parser/parse?command=' + encodeURIComponent('man ' + name);
+            link.textContent = 'description';
+            message.appendChild(link);
+            message.appendChild(document.createTextNode('). Would you be willing to pick another name?'));
             document.add_command_form.submit_button.disabled = true;
           }
         }
@@ -28,19 +35,19 @@
     return trim(document.getElementById('command_name').value);
   }
   function commandNameChanged(clearErrorMessageIfNameValid) {
-    name = getName();
+    var name = getName();
     if (name.indexOf(' ') > -1) {
-      document.getElementById('error_message').innerHTML = "Heya! Would you be willing to remove the spaces? I get confused. How about <b>" + name.replace(new RegExp(' ', 'ig'), '') + "</b> (all one word)?";
+      document.getElementById('error_message').textContent = "Heya! Would you be willing to remove the spaces? I get confused. How about " + name.replace(new RegExp(' ', 'ig'), '') + " (all one word)?";
       document.add_command_form.submit_button.disabled = true;
     }
     else {
       if (clearErrorMessageIfNameValid) {
-        document.getElementById('error_message').innerHTML = "";
+        document.getElementById('error_message').textContent = "";
       }
       document.add_command_form.submit_button.disabled = false;
       timer.trigger();
     }
-    document.getElementById('test_command_label').innerHTML = name != "" ? name : "gim";
+    document.getElementById('test_command_label').textContent = name != "" ? name : "gim";
     if (document.getElementById('test_command_text_box').value.indexOf(' ') == -1) {
       document.getElementById('test_command_text_box').value = name
     }
